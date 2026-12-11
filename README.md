@@ -148,14 +148,15 @@ All persistent data lives under `data_directory`:
 ```
 data_directory/
 ├── app/
-│   ├── config/     # Generated settings.env
-│   ├── media/      # User-uploaded media files
-│   ├── protected/  # Protected files (served via X-Accel-Redirect)
-│   ├── static/     # Collected static files
-│   └── workers/    # Celery beat and worker state databases
-├── broker/         # Redis data
-├── database/       # PostgreSQL data, and backup/ for the dumps of its backup action
-└── reverse-proxy/  # Nginx configuration, certificates, dhparam
+│   ├── config/       # Generated settings.env
+│   ├── media/        # User-uploaded media files
+│   ├── protected/    # Protected files (served via X-Accel-Redirect)
+│   │   └── android/  # The Android app's APK, when `android_app` is set
+│   ├── static/       # Collected static files
+│   └── workers/      # Celery beat and worker state databases
+├── broker/           # Redis data
+├── database/         # PostgreSQL data, and backup/ for the dumps of its backup action
+└── reverse-proxy/    # Nginx configuration, certificates, dhparam
 ```
 
 
@@ -191,7 +192,7 @@ terraform apply
 | `ssl_crt` | `string` | required | SSL certificate (PEM). |
 | `ssl_key` | `string` | required | SSL private key (PEM, sensitive). |
 | `max_body_size` | `string` | `"20M"` | Largest request body the reverse proxy accepts, on every path. |
-| `websocket` | `object({ path = string, read_timeout = optional(string, "1h") })` | `null` | Path prefix upgraded to WebSocket, and its idle timeout; `null` for none. |
+| `websocket` | `object({ path = string, read_timeout = optional(string, "1h") })` | `null` | Path prefix upgraded to WebSocket, and its idle timeout. With `null`, no WebSocket is proxied. |
 | `data_directory` | `string` | required | Host path for persistent volumes. |
 | `project_name` | `string` | required | Django project directory name (e.g. `MyApp`). |
 | `project_app` | `string` | required | Django project's main application name (e.g. `myapp`). |
@@ -215,6 +216,8 @@ terraform apply
 | `email_use_ssl` | `bool` | `true` | Use SSL for SMTP. |
 | `email_use_tls` | `bool` | `false` | Use TLS for SMTP. |
 | `managers` | `list(string)` | `[]` | Django `MANAGERS` setting. |
+| `android_app` | `object({ api_url = string, project = string, version = string })` | `null` | Android app to serve: the host applying Terraform downloads `<identifier>.apk` of the generic package `<identifier>-android` at the package version `version`, from the GitLab project `project` (its path, e.g. `group/myapp`) through the API `api_url` (e.g. `https://gitlab.example.com/api/v4`), into `protected/android/`, and again when its URL or directory changes. Needs `curl` on that host. With `null`, nothing is downloaded, and an APK downloaded before is removed. |
+| `android_package_read_token` | `string` | `null` | Deploy token with the `read_package_registry` scope, sent to download the Android app (sensitive). Required when `android_app` is set. |
 | `redis_image_name` | `string` | `"redis:latest"` | [Redis](https://hub.docker.com/_/redis/tags) Docker image name. |
 | `redis_uid` | `number` | `999` | UID of the user running the broker container and owning the data. |
 | `redis_gid` | `number` | `999` | GID of the user running the broker container and owning the data. |
@@ -239,8 +242,8 @@ terraform apply
 
 * Terraform >= 1.17
 * [kreuzwerker/docker](https://github.com/kreuzwerker/terraform-provider-docker) >= 4.7.0
-* [hashicorp/local](https://github.com/hashicorp/terraform-provider-local) >= 2.4.1
 * [hashicorp/random](https://github.com/hashicorp/terraform-provider-random) >= 3.6.0
+* `curl` on the host applying Terraform, when `android_app` is set
 
 
 ## Tests
@@ -251,11 +254,13 @@ terraform test
 ```
 
 The tests render the reverse proxy's site template (`sites/app.conf.j2`) through the Jinja provider,
-with the templates module `terraform init` installs, and assert on the configuration it gives
-(Terraform >= 1.17, the module's own floor). They do not run nginx, which applies that configuration
-(request size limits, response headers, name resolution), nor the stack's containers. They run on
-every push, in the GitHub workflow (with the newest providers and with their minimums) and in the
-GitLab pipeline.
+with the templates module `terraform init` installs, and assert on the configuration it gives.
+`tests/android.tftest.hcl` plans the whole stack, the Docker, local, null and random providers
+mocked, and asserts on the Android app's download: its URL, its directory and the token it requires.
+The tests need Terraform >= 1.17, the module's own floor. They do not run nginx, which applies that
+configuration (request size limits, response headers, name resolution), nor `curl`, nor the stack's
+containers. They run on every push, in the GitHub workflow (with the newest providers and with their
+minimums) and in the GitLab pipeline.
 
 
 ## Actions

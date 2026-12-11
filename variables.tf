@@ -17,7 +17,7 @@ variable "enabled" {
 variable "wait" {
   type        = bool
   description = <<EOT
-    Wait for the containers to reach an healthy state after creation.
+    Wait for the containers to reach a healthy state after creation.
     Current restriction: Applies only for Nginx, PostgreSQL and Redis.
   EOT
   default     = true
@@ -122,7 +122,7 @@ variable "websocket" {
   })
   description = <<-EOT
     Path prefix the reverse proxy upgrades to WebSocket for the app (`path`, e.g. `/ws/`), and how
-    long a connection may stay silent (`read_timeout`). `null` proxies no WebSocket.
+    long a connection may stay silent (`read_timeout`). With `null`, no WebSocket is proxied.
   EOT
   default     = null
 }
@@ -297,6 +297,44 @@ variable "managers" {
   }
 }
 
+# Android App --------------------------------------------------------------------------------------
+
+variable "android_app" {
+  type = object({
+    api_url = string
+    project = string
+    version = string
+  })
+  description = <<-EOT
+    Android app to serve from the protected directory: the GitLab API (`api_url`, e.g.
+    `https://gitlab.example.com/api/v4`), the project's path (`project`, e.g. `group/myapp`) and the
+    package version (`version`). The host applying Terraform downloads `<identifier>.apk` of the
+    generic package `<identifier>-android` into `android/`, and again when its URL or directory
+    changes. With `null`, nothing is downloaded, and an APK downloaded before is removed.
+  EOT
+  default     = null
+}
+
+variable "android_package_read_token" {
+  type        = string
+  description = <<-EOT
+    Deploy token with the `read_package_registry` scope, sent to download the Android app. Required
+    when `android_app` is set.
+  EOT
+  default     = null
+  sensitive   = true
+
+  validation {
+    condition = var.android_app == null || (
+      var.android_package_read_token != null && var.android_package_read_token != ""
+    )
+    error_message = join(" ", [
+      "Argument `android_package_read_token` must be set, and not empty,",
+      "when `android_app` is.",
+    ])
+  }
+}
+
 # Broker Container ---------------------------------------------------------------------------------
 
 variable "redis_image_name" {
@@ -360,7 +398,7 @@ variable "nginx_uid" {
   type        = number
   description = <<EOT
     UID of the user running the reverse-proxy container.
-    If not root then NET_IND_SERVICE capability will be added for nginx to bind ports 80/443.
+    If not root then NET_BIND_SERVICE capability will be added for nginx to bind ports 80/443.
   EOT
   default     = 0
 }
@@ -369,7 +407,7 @@ variable "nginx_gid" {
   type        = number
   description = <<EOT
     GID of the user running the reverse-proxy container.
-    If not root then NET_IND_SERVICE capability will be added for nginx to bind ports 80/443.
+    If not root then NET_BIND_SERVICE capability will be added for nginx to bind ports 80/443.
   EOT
   default     = 0
 }
@@ -390,7 +428,7 @@ variable "app_conf_template" {
   type        = string
   description = <<EOT
     Path to a custom Jinja2 nginx site template.
-    Defaults to the built-in sites/app.conf.j2."
+    Defaults to the built-in sites/app.conf.j2.
   EOT
   default     = null
 }
@@ -433,5 +471,5 @@ variable "beat" {
 }
 
 variable "workers" {
-  description = "Celery workers settings. See `celery worker --help` for detailled description."
+  description = "Celery workers settings. See `celery worker --help` for detailed description."
 }
