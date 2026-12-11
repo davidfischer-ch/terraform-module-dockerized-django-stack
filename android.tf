@@ -6,13 +6,16 @@
 
 locals {
   android_app_directory = "${module.app.protected_directory}/android"
+  android_app_name = (
+    var.android_app == null ? null : coalesce(var.android_app.name, var.identifier)
+  )
   android_app_url = var.android_app == null ? null : format(
     "%s/projects/%s/packages/generic/%s-android/%s/%s.apk",
     var.android_app.api_url,
     urlencode(var.android_app.project),
-    var.identifier,
+    local.android_app_name,
     var.android_app.version,
-    var.identifier,
+    local.android_app_name,
   )
 }
 
@@ -22,7 +25,7 @@ resource "terraform_data" "android_app" {
   count = var.android_app == null ? 0 : 1
 
   triggers_replace = [local.android_app_url, local.android_app_directory]
-  input            = "${local.android_app_directory}/${var.identifier}.apk"
+  input            = "${local.android_app_directory}/${local.android_app_name}.apk"
 
   provisioner "local-exec" {
     # Written beside the served file, then moved over it: the served file is never half an APK.

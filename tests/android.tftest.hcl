@@ -82,6 +82,51 @@ run "downloads_the_apk_of_the_version_into_the_protected_directory" {
   }
 }
 
+run "names_the_apk_after_the_app_name_when_set" {
+  command = plan
+
+  variables {
+    android_app = {
+      api_url = "https://gitlab.example.com/api/v4"
+      name    = "app"
+      project = "group/apps/myapp"
+      version = "main-0123abcd"
+    }
+    android_package_read_token = "token"
+  }
+
+  assert {
+    condition = local.android_app_url == join("", [
+      "https://gitlab.example.com/api/v4/projects/group%2Fapps%2Fmyapp",
+      "/packages/generic/app-android/main-0123abcd/app.apk",
+    ])
+    error_message = "The URL must name the package and the file after android_app.name."
+  }
+
+  assert {
+    condition = (
+      terraform_data.android_app[0].input == "/data/myapp/app/protected/android/app.apk"
+    )
+    error_message = "The served file must be android/<name>.apk."
+  }
+}
+
+run "rejects_a_name_outside_the_identifier_pattern" {
+  command = plan
+
+  variables {
+    android_app = {
+      api_url = "https://gitlab.example.com/api/v4"
+      name    = "../app"
+      project = "group/apps/myapp"
+      version = "main-0123abcd"
+    }
+    android_package_read_token = "token"
+  }
+
+  expect_failures = [var.android_app]
+}
+
 run "requires_the_token_with_the_app" {
   command = plan
 

@@ -216,7 +216,7 @@ terraform apply
 | `email_use_ssl` | `bool` | `true` | Use SSL for SMTP. |
 | `email_use_tls` | `bool` | `false` | Use TLS for SMTP. |
 | `managers` | `list(string)` | `[]` | Django `MANAGERS` setting. |
-| `android_app` | `object({ api_url = string, project = string, version = string })` | `null` | Android app to serve: the host applying Terraform downloads `<identifier>.apk` of the generic package `<identifier>-android` at the package version `version`, from the GitLab project `project` (its path, e.g. `group/myapp`) through the API `api_url` (e.g. `https://gitlab.example.com/api/v4`), into `protected/android/`, and again when its URL or directory changes. Needs `curl` on that host. With `null`, nothing is downloaded, and an APK downloaded before is removed. |
+| `android_app` | `object({ api_url = string, name = optional(string), project = string, version = string })` | `null` | Android app to serve: the host applying Terraform downloads `<name>.apk` of the generic package `<name>-android` (`name` is `identifier` by default) at the package version `version`, from the GitLab project `project` (its path, e.g. `group/myapp`) through the API `api_url` (e.g. `https://gitlab.example.com/api/v4`), into `protected/android/`, and again when its URL or directory changes. Needs `curl` on that host. With `null`, nothing is downloaded, and an APK downloaded before is removed. |
 | `android_package_read_token` | `string` | `null` | Deploy token with the `read_package_registry` scope, sent to download the Android app (sensitive). Required when `android_app` is set. |
 | `redis_image_name` | `string` | `"redis:latest"` | [Redis](https://hub.docker.com/_/redis/tags) Docker image name. |
 | `redis_uid` | `number` | `999` | UID of the user running the broker container and owning the data. |
@@ -256,7 +256,8 @@ terraform test
 The tests render the reverse proxy's site template (`sites/app.conf.j2`) through the Jinja provider,
 with the templates module `terraform init` installs, and assert on the configuration it gives.
 `tests/android.tftest.hcl` plans the whole stack, the Docker, local, null and random providers
-mocked, and asserts on the Android app's download: its URL, its directory and the token it requires.
+mocked, and asserts on the Android app's download: its URL, its file, its directory, the names it
+accepts and the token it requires.
 The tests need Terraform >= 1.17, the module's own floor. They do not run nginx, which applies that
 configuration (request size limits, response headers, name resolution), nor `curl`, nor the stack's
 containers. They run on every push, in the GitHub workflow (with the newest providers and with their

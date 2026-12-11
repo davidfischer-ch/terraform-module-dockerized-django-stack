@@ -302,17 +302,27 @@ variable "managers" {
 variable "android_app" {
   type = object({
     api_url = string
+    name    = optional(string)
     project = string
     version = string
   })
   description = <<-EOT
     Android app to serve from the protected directory: the GitLab API (`api_url`, e.g.
-    `https://gitlab.example.com/api/v4`), the project's path (`project`, e.g. `group/myapp`) and the
-    package version (`version`). The host applying Terraform downloads `<identifier>.apk` of the
-    generic package `<identifier>-android` into `android/`, and again when its URL or directory
-    changes. With `null`, nothing is downloaded, and an APK downloaded before is removed.
+    `https://gitlab.example.com/api/v4`), the app's name (`name`, `identifier` by default), the
+    project's path (`project`, e.g. `group/myapp`) and the package version (`version`). The host
+    applying Terraform downloads `<name>.apk` of the generic package `<name>-android` into
+    `android/`, and again when its URL or directory changes. With `null`, nothing is downloaded,
+    and an APK downloaded before is removed.
   EOT
   default     = null
+
+  validation {
+    condition = (
+      try(var.android_app.name, null) == null ||
+      can(regex("^[a-z]+(-[a-z0-9]+)*$", var.android_app.name))
+    )
+    error_message = "Argument `android_app.name` must match regex ^[a-z]+(-[a-z0-9]+)*$."
+  }
 }
 
 variable "android_package_read_token" {
