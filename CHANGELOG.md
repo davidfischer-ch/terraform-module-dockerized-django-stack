@@ -1,6 +1,18 @@
 # Changelog
 
 
+## Release v1.8.3 (2026-12-12)
+
+Diff: https://github.com/davidfischer-ch/terraform-module-dockerized-django-stack/compare/1.8.2...1.8.3
+
+### Features
+
+Application:
+
+* Add the opt-in `android_app.name`, the app the APK is named after (`<name>-android`, `<name>.apk`),
+  `identifier` by default, for a stack whose identifier differs from the app's name
+
+
 ## Release v1.8.2 (2026-12-12)
 
 Diff: https://github.com/davidfischer-ch/terraform-module-dockerized-django-stack/compare/1.8.1...1.8.2
