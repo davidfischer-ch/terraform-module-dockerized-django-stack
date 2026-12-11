@@ -1,6 +1,27 @@
 # Changelog
 
 
+## Release v1.8.2 (2026-12-12)
+
+Diff: https://github.com/davidfischer-ch/terraform-module-dockerized-django-stack/compare/1.8.1...1.8.2
+
+### Features
+
+Application:
+
+* Add the opt-in `android_app` input: the host applying Terraform downloads the app's Android APK
+  from a GitLab generic package into `protected/android/<identifier>.apk`, for the app to serve
+    * Downloaded again when its URL or directory changes, written beside then moved, and removed
+      when `android_app` goes back to `null`
+    * `android_package_read_token`, a deploy token that must not be empty, passed to `curl` on stdin
+
+### Fix and enhancements
+
+Docs:
+
+* List `curl` in the requirements, drop the stale `hashicorp/local` line and fix five typos
+
+
 ## Release v1.8.1 (2026-11-20)
 
 Diff: https://github.com/davidfischer-ch/terraform-module-dockerized-django-stack/compare/1.8.0...1.8.1
