@@ -192,6 +192,7 @@ terraform apply
 | `ssl_crt` | `string` | required | SSL certificate (PEM). |
 | `ssl_key` | `string` | required | SSL private key (PEM, sensitive). |
 | `max_body_size` | `string` | `"20M"` | Largest request body the reverse proxy accepts, on every path. |
+| `slow_routes` | `list(object({ path = string, read_timeout = string }))` | `[]` | Exact paths given their own read timeout, for answers slower than nginx's 60 s default. |
 | `websocket` | `object({ path = string, read_timeout = optional(string, "1h") })` | `null` | Path prefix upgraded to WebSocket, and its idle timeout. With `null`, no WebSocket is proxied. |
 | `data_directory` | `string` | required | Host path for persistent volumes. |
 | `project_name` | `string` | required | Django project directory name (e.g. `MyApp`). |

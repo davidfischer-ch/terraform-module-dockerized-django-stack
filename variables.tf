@@ -115,6 +115,20 @@ variable "max_body_size" {
   default     = "20M"
 }
 
+variable "slow_routes" {
+  type = list(object({
+    path         = string
+    read_timeout = string
+  }))
+  description = <<-EOT
+    Exact paths whose answer may take longer than nginx's 60 s default (`path`, e.g.
+    `/api/recipes/read/`), each with the time the reverse proxy waits for it (`read_timeout`, e.g.
+    `600s`).
+  EOT
+  default     = []
+  nullable    = false
+}
+
 variable "websocket" {
   type = object({
     path         = string

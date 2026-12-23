@@ -37,6 +37,7 @@ locals {
     static_directory    = "/data/static"
 
     max_body_size = "20M"
+    slow_routes   = []
     websocket     = null
     debug         = false
 
