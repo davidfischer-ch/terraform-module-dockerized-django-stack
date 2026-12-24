@@ -1,6 +1,18 @@
 # Changelog
 
 
+## Release v1.8.4 (2026-12-24)
+
+Diff: https://github.com/davidfischer-ch/terraform-module-dockerized-django-stack/compare/1.8.3...1.8.4
+
+### Features
+
+Reverse Proxy:
+
+* Add the opt-in `slow_routes` input: each `{ path, read_timeout }` gets an exact `location` with its
+  own `proxy_read_timeout`, under the API's rate and connection limits
+
+
 ## Release v1.8.3 (2026-12-12)
 
 Diff: https://github.com/davidfischer-ch/terraform-module-dockerized-django-stack/compare/1.8.2...1.8.3
